@@ -1,0 +1,8 @@
+is_global = true
+build_property.RootNamespace = ChatServer
+build_property.ProjectDir = C:\Users\Kriway\Desktop\work\cs_apps\SHHH_SERVER\Server\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.CsWinRTUseWindowsUIXamlProjections = false
+build_property.EffectiveAnalysisLevelStyle = 
+build_property.EnableCodeStyleSeverity = 

@@ -1,0 +1,5 @@
+C:\Users\Kriway\Desktop\work\cs_apps\SHHH_SERVER\Server\obj\Debug\net4.8\ChatServer.csproj.AssemblyReference.cache
+C:\Users\Kriway\Desktop\work\cs_apps\SHHH_SERVER\Server\obj\Debug\net4.8\ChatServer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Kriway\Desktop\work\cs_apps\SHHH_SERVER\Server\obj\Debug\net4.8\ChatServer.AssemblyInfoInputs.cache
+C:\Users\Kriway\Desktop\work\cs_apps\SHHH_SERVER\Server\obj\Debug\net4.8\ChatServer.AssemblyInfo.cs
+C:\Users\Kriway\Desktop\work\cs_apps\SHHH_SERVER\Server\obj\Debug\net4.8\ChatServer.csproj.CoreCompileInputs.cache
