@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Solution>
+  <Project Path="GroupMessenger02/GroupMessenger02.csproj" Id="7850445D-5868-CE82-25EF-CC116462BE8B" />
+  <Project Path="ChatServer/ChatServer.csproj" Id="97997DF0-B19C-48A8-9B99-89E409DB7383" />
+  <Configurations>
+    <Configuration Name="Debug|Any CPU" />
+    <Configuration Name="Release|Any CPU" />
+  </Configurations>
+  <SolutionGuid>3F8A1B2C-D4E5-4F70-89AB-A2B3C4D5E6F7</SolutionGuid>
+</Solution>
