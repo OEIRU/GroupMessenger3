@@ -1,79 +1,281 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="GroupMessenger02.MVVM.View.MessengerView">
-    <Grid ColumnDefinitions="180,*">
-        <CollectionView Grid.Column="0"
-                        x:Name="ChatsView"
-                        SelectionMode="Single"
-                        VerticalOptions="Start"
-                        ItemsSource="{Binding Chats}"
-                        SelectedItem="{Binding CurrentChat}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Frame Padding="10"
-                           Margin="0,5"
-                           BackgroundColor="#2C2C2C">
-                        <StackLayout>
-                            <Label Text="{Binding Name}"
-                                   VerticalTextAlignment="Center"
-                                   HorizontalTextAlignment="Center"
-                                   FontAttributes="Bold"
-                                   TextColor="#00BFFF"/>
+             xmlns:vm="clr-namespace:GroupMessenger02.MVVM.ViewModels"
+             xmlns:models="clr-namespace:GroupMessenger02.MVVM.Models"
+             xmlns:view="clr-namespace:GroupMessenger02.MVVM.View"
+             x:Class="GroupMessenger02.MVVM.View.MessengerView"
+             x:DataType="vm:MessengerViewModel"
+             BackgroundColor="#1A1A2E"
+             Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+
+        <!-- ── Own message bubble (right-aligned, blue) ───────────────────── -->
+        <DataTemplate x:Key="OwnMessageTemplate" x:DataType="models:Message">
+            <Grid Padding="6,3">
+                <StackLayout HorizontalOptions="End"
+                             Margin="80,0,8,0"
+                             Spacing="2">
+                    <Frame BackgroundColor="#1F6FEB"
+                           BorderColor="Transparent"
+                           CornerRadius="18"
+                           Padding="12,8"
+                           HasShadow="False">
+                        <StackLayout Spacing="4">
+                            <Label Text="{Binding Content}"
+                                   TextColor="White"
+                                   FontSize="14"
+                                   LineBreakMode="WordWrap"/>
+                            <Label Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}"
+                                   FontSize="10"
+                                   TextColor="#AED6F1"
+                                   HorizontalOptions="End"/>
                         </StackLayout>
                     </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+                </StackLayout>
+            </Grid>
+        </DataTemplate>
 
-        </CollectionView>
-        <Grid Grid.Column="1"
-              RowDefinitions="*,Auto">
+        <!-- ── Other user's message bubble (left-aligned, dark teal) ─────── -->
+        <DataTemplate x:Key="OtherMessageTemplate" x:DataType="models:Message">
+            <Grid Padding="6,3">
+                <StackLayout HorizontalOptions="Start"
+                             Margin="8,0,80,0"
+                             Spacing="2">
+                    <Label Text="{Binding Sender.Username}"
+                           TextColor="#5DADE2"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           Margin="6,0,0,0"/>
+                    <Frame BackgroundColor="#1E2D40"
+                           BorderColor="Transparent"
+                           CornerRadius="18"
+                           Padding="12,8"
+                           HasShadow="False">
+                        <StackLayout Spacing="4">
+                            <Label Text="{Binding Content}"
+                                   TextColor="#ECEFF1"
+                                   FontSize="14"
+                                   LineBreakMode="WordWrap"/>
+                            <Label Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}"
+                                   FontSize="10"
+                                   TextColor="#7F8C8D"
+                                   HorizontalOptions="End"/>
+                        </StackLayout>
+                    </Frame>
+                </StackLayout>
+            </Grid>
+        </DataTemplate>
 
-            <!-- Messages list -->
-            <CollectionView Grid.Row="0"
-                            x:Name="MessagesView"
-                            ItemsSource="{Binding Messages}"
-                            Margin="10"
-                            SelectionMode="None">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Frame Padding="10"
-                               Margin="0,5"
-                               BackgroundColor="#2C2C2C">
-                            <StackLayout>
-                                <Label Text="{Binding Sender.Username}"
-                                       FontAttributes="Bold"
-                                       TextColor="#00BFFF"/>
-                                <Label Text="{Binding Content}"
-                                       TextColor="White"/>
-                                <Label Text="{Binding Timestamp, StringFormat='{0:HH:mm:ss}'}"
-                                       FontSize="Small"
-                                       TextColor="Gray"
-                                       HorizontalOptions="End"/>
-                            </StackLayout>
-                        </Frame>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+        <!-- ── Template selector instance ────────────────────────────────── -->
+        <view:MessageTemplateSelector x:Key="MsgTemplateSelector"
+                                      OwnMessageTemplate="{StaticResource OwnMessageTemplate}"
+                                      OtherMessageTemplate="{StaticResource OtherMessageTemplate}"/>
 
-            <!-- Input area -->
-            <StackLayout Grid.Row="1"
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="56,*">
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             HEADER BAR
+             ════════════════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="0"
+              BackgroundColor="#0F3460"
+              Padding="16,0"
+              ColumnDefinitions="Auto,*,Auto"
+              ColumnSpacing="12">
+
+            <!-- Chat name + status dot -->
+            <StackLayout Grid.Column="0"
                          Orientation="Horizontal"
-                         Padding="10"
-                         BackgroundColor="#1E1E1E"
-                         Spacing="10">
-                <Entry Text="{Binding NewMessage.Content, Mode=TwoWay}"
-                       Placeholder="Type your message"
-                       PlaceholderColor="Gray"
+                         Spacing="8"
+                         VerticalOptions="Center">
+                <Ellipse Fill="#27AE60"
+                         WidthRequest="10"
+                         HeightRequest="10"
+                         VerticalOptions="Center"/>
+                <Label Text="{Binding CurrentChat.Name}"
                        TextColor="White"
-                       BackgroundColor="#2E2E2E"
-                       HorizontalOptions="FillAndExpand"/>
-                <Button Text="Send"
-                        Command="{Binding SendMessageCommand}"
-                        TextColor="White"
-                        BackgroundColor="#007BFF"/>
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"/>
             </StackLayout>
 
+            <!-- Online count (centre) -->
+            <Label Grid.Column="1"
+                   Text="{Binding Users.Count, StringFormat='{0} online'}"
+                   TextColor="#7F8C8D"
+                   FontSize="13"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"/>
+
+            <!-- Current user name (right) -->
+            <StackLayout Grid.Column="2"
+                         Orientation="Horizontal"
+                         Spacing="8"
+                         VerticalOptions="Center">
+                <Label Text="{Binding CurrentUser.Username}"
+                       TextColor="#5DADE2"
+                       FontAttributes="Bold"
+                       FontSize="14"
+                       VerticalOptions="Center"/>
+                <Frame BackgroundColor="#1F6FEB"
+                       BorderColor="Transparent"
+                       CornerRadius="14"
+                       Padding="10,5"
+                       HasShadow="False"
+                       VerticalOptions="Center">
+                    <Label Text="{Binding CurrentUser.Username}"
+                           TextColor="White"
+                           FontSize="11"
+                           FontAttributes="Bold"/>
+                </Frame>
+            </StackLayout>
+        </Grid>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             BODY  (sidebar + messages)
+             ════════════════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="220,*">
+
+            <!-- ─────────────────────────────────────────────────────────────
+                 LEFT SIDEBAR
+                 ──────────────────────────────────────────────────────────── -->
+            <Grid Grid.Column="0"
+                  BackgroundColor="#16213E"
+                  RowDefinitions="Auto,*,Auto,*">
+
+                <!-- "CHATS" section label -->
+                <Label Grid.Row="0"
+                       Text="CHATS"
+                       TextColor="#7F8C8D"
+                       FontSize="11"
+                       FontAttributes="Bold"
+                       CharacterSpacing="2"
+                       Margin="14,14,14,6"/>
+
+                <!-- Chats list -->
+                <CollectionView Grid.Row="1"
+                                x:Name="ChatsView"
+                                SelectionMode="Single"
+                                ItemsSource="{Binding Chats}"
+                                SelectedItem="{Binding CurrentChat, Mode=TwoWay}"
+                                VerticalOptions="FillAndExpand">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Chat">
+                            <Grid Padding="8,3">
+                                <Frame Padding="10,10"
+                                       BackgroundColor="#1A2744"
+                                       BorderColor="Transparent"
+                                       CornerRadius="10"
+                                       HasShadow="False">
+                                    <StackLayout Spacing="2">
+                                        <Label Text="{Binding Name}"
+                                               TextColor="White"
+                                               FontSize="14"
+                                               FontAttributes="Bold"/>
+                                        <Label Text="{Binding Messages.Count, StringFormat='{0} messages'}"
+                                               TextColor="#7F8C8D"
+                                               FontSize="11"/>
+                                    </StackLayout>
+                                </Frame>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- "ONLINE (N)" section label -->
+                <Label Grid.Row="2"
+                       Text="{Binding Users.Count, StringFormat='ONLINE ({0})'}"
+                       TextColor="#7F8C8D"
+                       FontSize="11"
+                       FontAttributes="Bold"
+                       CharacterSpacing="2"
+                       Margin="14,12,14,6"/>
+
+                <!-- Online users list -->
+                <CollectionView Grid.Row="3"
+                                SelectionMode="None"
+                                ItemsSource="{Binding Users}"
+                                VerticalOptions="FillAndExpand">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:User">
+                            <Grid Padding="14,5">
+                                <StackLayout Orientation="Horizontal" Spacing="10">
+                                    <Ellipse Fill="#27AE60"
+                                             WidthRequest="8"
+                                             HeightRequest="8"
+                                             VerticalOptions="Center"/>
+                                    <Label Text="{Binding Username}"
+                                           TextColor="#BDC3C7"
+                                           FontSize="13"
+                                           VerticalOptions="Center"/>
+                                </StackLayout>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </Grid>
+
+            <!-- ─────────────────────────────────────────────────────────────
+                 RIGHT PANEL  (messages + input)
+                 ──────────────────────────────────────────────────────────── -->
+            <Grid Grid.Column="1"
+                  BackgroundColor="#1A1A2E"
+                  RowDefinitions="*,Auto">
+
+                <!-- Messages CollectionView -->
+                <CollectionView Grid.Row="0"
+                                x:Name="MessagesView"
+                                ItemsSource="{Binding Messages}"
+                                ItemTemplate="{StaticResource MsgTemplateSelector}"
+                                SelectionMode="None"
+                                Margin="0,6,0,0"/>
+
+                <!-- Input area -->
+                <Grid Grid.Row="1"
+                      BackgroundColor="#0F3460"
+                      Padding="12,10"
+                      ColumnDefinitions="*,50"
+                      ColumnSpacing="8">
+
+                    <!-- Message entry wrapped in rounded frame -->
+                    <Frame Grid.Column="0"
+                           BackgroundColor="#1E2D40"
+                           BorderColor="Transparent"
+                           CornerRadius="22"
+                           Padding="12,0"
+                           HasShadow="False"
+                           HeightRequest="44"
+                           VerticalOptions="Center">
+                        <Entry x:Name="MessageEntry"
+                               Text="{Binding NewMessage.Content, Mode=TwoWay}"
+                               Placeholder="Type a message…"
+                               PlaceholderColor="#546E7A"
+                               TextColor="White"
+                               BackgroundColor="Transparent"
+                               VerticalOptions="Center"
+                               ReturnCommand="{Binding SendMessageCommand}"/>
+                    </Frame>
+
+                    <!-- Send button -->
+                    <Button Grid.Column="1"
+                            Text="➤"
+                            Command="{Binding SendMessageCommand}"
+                            BackgroundColor="#1F6FEB"
+                            TextColor="White"
+                            FontSize="18"
+                            CornerRadius="22"
+                            WidthRequest="44"
+                            HeightRequest="44"
+                            Padding="0"
+                            VerticalOptions="Center"
+                            HorizontalOptions="Center"/>
+                </Grid>
+            </Grid>
         </Grid>
     </Grid>
 </ContentPage>

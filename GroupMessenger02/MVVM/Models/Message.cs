@@ -11,6 +11,7 @@ namespace GroupMessenger02.MVVM.Models
         private User _sender;
         private DateTime? _timestamp;
         private string _chatid;
+        private bool _isOwnMessage;
 
         [JsonPropertyName("id")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -75,6 +76,23 @@ namespace GroupMessenger02.MVVM.Models
             set
             {
                 _chatid = value;
+                OnPropertyChanged();
+            }
+        }
+
+        /// <summary>
+        /// Флаг, активируемый только на стороне клиента: 
+        /// true, если это сообщение было отправлено текущим подключенным пользователем.
+        /// Не сериализуется — устанавливается MessengerViewModel после получения сообщения
+        ///  от сервера.        
+        /// /// </summary>
+        [JsonIgnore]
+        public bool IsOwnMessage
+        {
+            get => _isOwnMessage;
+            set
+            {
+                _isOwnMessage = value;
                 OnPropertyChanged();
             }
         }

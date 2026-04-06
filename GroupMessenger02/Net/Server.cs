@@ -23,30 +23,26 @@ namespace GroupMessenger02.Net
             _client = new TcpClient();
         }
 
-        public void ConnectToServer(User user)
+        public void ConnectToServer(User user, string host = "127.0.0.1", int port = 7262)
         {
             if (!_client.Connected)
             {
-                try
-                {
-                    Console.WriteLine("Connecting...");
-                    _client.Connect(IPAddress.Parse("127.0.0.1"), 7262);
-                    packetReader = new PacketReader(_client.GetStream());
+                // Здесь НЕ следует перехватывать исключения — пусть исключения(e.g. connection refused,
+                // invalid host) распространяются через Task.Run обратно в ConnectAsync,
+                // где они перехватываются и отображаются в ConnectionError / UI.
+                Console.WriteLine("Connecting...");
+                _client.Connect(IPAddress.Parse(host), port);
+                packetReader = new PacketReader(_client.GetStream());
 
-                    if (!string.IsNullOrEmpty(user.Username))
-                    {
-                        var connectPacket = new PacketBuilder();
-                        connectPacket.WriteOpCode(0);
-                        connectPacket.WriteMessage(user); // Send User as JSON
-                        _client.Client.Send(connectPacket.GetPacketBytes());
-                    }
-
-                    ReadPackets();
-                }
-                catch (Exception ex)
+                if (!string.IsNullOrEmpty(user.Username))
                 {
-                    Console.WriteLine($"Connection error: {ex.Message}");
+                    var connectPacket = new PacketBuilder();
+                    connectPacket.WriteOpCode(0);
+                    connectPacket.WriteMessage(user); // Send User as JSON
+                    _client.Client.Send(connectPacket.GetPacketBytes());
                 }
+
+                ReadPackets();
             }
         }
 

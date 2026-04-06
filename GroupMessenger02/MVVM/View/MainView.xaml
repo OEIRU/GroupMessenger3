@@ -4,35 +4,154 @@
              x:Class="GroupMessenger02.MVVM.View.MainView"
              xmlns:vm="clr-namespace:GroupMessenger02.MVVM.ViewModels"
              x:DataType="vm:MessengerViewModel"
-             Title="Welcome to Chat">
+             Title="GroupMessenger"
+             BackgroundColor="#1A1A2E">
 
-       <ContentPage.BindingContext>
-              <vm:MessengerViewModel/>
-       </ContentPage.BindingContext>
+    <ContentPage.BindingContext>
+        <vm:MessengerViewModel/>
+    </ContentPage.BindingContext>
 
-       <StackLayout VerticalOptions="Center"
-                    HorizontalOptions="Center"
-                    Padding="20">
-              <Label Text="Enter Your Nickname"
-                     FontSize="Title"
-                     FontAttributes="Bold"
+    <!-- Vertically centre the card -->
+    <Grid>
+        <StackLayout VerticalOptions="Center"
                      HorizontalOptions="Center"
-                     Margin="0,0,0,20"/>
+                     Spacing="0"
+                     MaximumWidthRequest="420"
+                     Padding="24,0">
 
-              <Entry x:Name="UsernameEntry"
-                     Text="{Binding CurrentUser.Username, Mode=TwoWay}"
-                     Placeholder="Your nickname"
-                     WidthRequest="250"
-                     HorizontalTextAlignment="Center"
-                     Margin="0,0,0,20"/>
+            <!-- ── Branding ─────────────────────────────────────────── -->
+            <Label Text="💬"
+                   FontSize="52"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,8"/>
+            <Label Text="GroupMessenger"
+                   FontSize="30"
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   HorizontalOptions="Center"/>
+            <Label Text="Connect and chat instantly"
+                   FontSize="13"
+                   TextColor="#7F8C8D"
+                   HorizontalOptions="Center"
+                   Margin="0,4,0,32"/>
 
-              <Button Text="Connect to Server"
-                      Command="{Binding ConnectCommand}"
-                      BackgroundColor="#007BFF"
-                      TextColor="White"
-                      FontAttributes="Bold"
-                      WidthRequest="200"
-                      HeightRequest="50"
-                      CornerRadius="10"/>
-       </StackLayout>
+            <!-- ── Nickname ─────────────────────────────────────────── -->
+            <Label Text="YOUR NICKNAME"
+                   FontSize="11"
+                   FontAttributes="Bold"
+                   TextColor="#7F8C8D"
+                   CharacterSpacing="1.5"
+                   Margin="4,0,0,6"/>
+            <Frame BackgroundColor="#16213E"
+                   BorderColor="#2C3E50"
+                   CornerRadius="12"
+                   Padding="16,4"
+                   HasShadow="False"
+                   Margin="0,0,0,20">
+                <Entry Text="{Binding CurrentUser.Username, Mode=TwoWay}"
+                       Placeholder="e.g. Alex"
+                       PlaceholderColor="#556677"
+                       TextColor="White"
+                       BackgroundColor="Transparent"
+                       FontSize="16"
+                       ReturnType="Next"/>
+            </Frame>
+
+            <!-- ── Server settings ─────────────────────────────────── -->
+            <Label Text="SERVER"
+                   FontSize="11"
+                   FontAttributes="Bold"
+                   TextColor="#7F8C8D"
+                   CharacterSpacing="1.5"
+                   Margin="4,0,0,6"/>
+            <Grid ColumnDefinitions="*,12,90"
+                  Margin="0,0,0,24">
+                <!-- Host -->
+                <Frame Grid.Column="0"
+                       BackgroundColor="#16213E"
+                       BorderColor="#2C3E50"
+                       CornerRadius="12"
+                       Padding="16,4"
+                       HasShadow="False">
+                    <Entry Text="{Binding ServerHost, Mode=TwoWay}"
+                           Placeholder="127.0.0.1"
+                           PlaceholderColor="#556677"
+                           TextColor="White"
+                           BackgroundColor="Transparent"
+                           FontSize="14"
+                           ReturnType="Next"/>
+                </Frame>
+
+                <!-- Colon separator -->
+                <Label Grid.Column="1"
+                       Text=":"
+                       TextColor="#7F8C8D"
+                       FontSize="20"
+                       VerticalOptions="Center"
+                       HorizontalOptions="Center"/>
+
+                <!-- Port -->
+                <Frame Grid.Column="2"
+                       BackgroundColor="#16213E"
+                       BorderColor="#2C3E50"
+                       CornerRadius="12"
+                       Padding="16,4"
+                       HasShadow="False">
+                    <Entry Text="{Binding ServerPort, Mode=TwoWay}"
+                           Placeholder="7262"
+                           PlaceholderColor="#556677"
+                           TextColor="White"
+                           BackgroundColor="Transparent"
+                           Keyboard="Numeric"
+                           FontSize="14"
+                           ReturnType="Done"
+                           ReturnCommand="{Binding ConnectCommand}"/>
+                </Frame>
+            </Grid>
+
+            <!-- ── Error message ───────────────────────────────────── -->
+            <Frame IsVisible="{Binding HasConnectionError}"
+                   BackgroundColor="#3D1515"
+                   BorderColor="#E74C3C"
+                   CornerRadius="10"
+                   Padding="14,10"
+                   HasShadow="False"
+                   Margin="0,0,0,16">
+                <Label Text="{Binding ConnectionError}"
+                       TextColor="#F1948A"
+                       FontSize="13"
+                       HorizontalOptions="Center"/>
+            </Frame>
+
+            <!-- ── Connect button ──────────────────────────────────── -->
+            <Button Text="Connect to Server"
+                    Command="{Binding ConnectCommand}"
+                    IsVisible="{Binding IsNotConnecting}"
+                    BackgroundColor="#1F6FEB"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    FontSize="16"
+                    HeightRequest="52"
+                    CornerRadius="12"
+                    Margin="0,0,0,0"/>
+
+            <!-- ── Connecting spinner ─────────────────────────────── -->
+            <StackLayout IsVisible="{Binding IsConnecting}"
+                         Orientation="Horizontal"
+                         HorizontalOptions="Center"
+                         Spacing="12"
+                         HeightRequest="52">
+                <ActivityIndicator IsRunning="{Binding IsConnecting}"
+                                   Color="#1F6FEB"
+                                   WidthRequest="26"
+                                   HeightRequest="26"
+                                   VerticalOptions="Center"/>
+                <Label Text="Connecting..."
+                       TextColor="#7F8C8D"
+                       FontSize="16"
+                       VerticalOptions="Center"/>
+            </StackLayout>
+
+        </StackLayout>
+    </Grid>
 </ContentPage>

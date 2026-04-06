@@ -47,3 +47,5 @@ TestResult.xml
 # OS
 Thumbs.db
 .DS_Store
+
+docs/
