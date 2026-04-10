@@ -6,9 +6,12 @@ namespace ChatServer.Models
     {
         private string? _id;
         private string _content;
+        private string? _encryptedContent;
         private User _sender;
         private DateTime? _timestamp;
         private string _chatid;
+        private MessageType _messageType;
+        private bool _isEncrypted;
 
         [JsonPropertyName("id")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -31,6 +34,9 @@ namespace ChatServer.Models
             }
         }
 
+        /// <summary>
+        /// Содержимое сообщения (в открытом виде для отображения)
+        /// </summary>
         [JsonPropertyName("content")]
         public string Content
         {
@@ -38,6 +44,20 @@ namespace ChatServer.Models
             set
             {
                 _content = value;
+            }
+        }
+
+        /// <summary>
+        /// Зашифрованное содержимое (передаётся по сети)
+        /// </summary>
+        [JsonPropertyName("encryptedContent")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? EncryptedContent
+        {
+            get => _encryptedContent;
+            set
+            {
+                _encryptedContent = value;
             }
         }
 
@@ -72,10 +92,38 @@ namespace ChatServer.Models
             }
         }
 
+        /// <summary>
+        /// Тип сообщения (текст, изображение, файл и т.д.)
+        /// </summary>
+        [JsonPropertyName("messageType")]
+        public MessageType MessageType
+        {
+            get => _messageType;
+            set
+            {
+                _messageType = value;
+            }
+        }
+
+        /// <summary>
+        /// Флаг: зашифровано ли сообщение
+        /// </summary>
+        [JsonPropertyName("isEncrypted")]
+        public bool IsEncrypted
+        {
+            get => _isEncrypted;
+            set
+            {
+                _isEncrypted = value;
+            }
+        }
+
         public Message()
         {
             Content = "";
             Sender = new User();
+            MessageType = MessageType.Text;
+            IsEncrypted = false;
         }
 
         // Constructor for received messages
@@ -86,6 +134,8 @@ namespace ChatServer.Models
             Sender = sender;
             Timestamp = timestamp;
             ChatId = chatid;
+            MessageType = MessageType.Text;
+            IsEncrypted = false;
         }
 
         // Convert to string for PacketBuilder (for sending to server)
@@ -95,5 +145,18 @@ namespace ChatServer.Models
             // Format: "sender:content" (adjust based on your server's expected format)
             return $"{Sender}: {Content}";
         }
+    }
+
+    /// <summary>
+    /// Типы сообщений в мессенджере
+    /// </summary>
+    public enum MessageType
+    {
+        Text = 0,
+        Image = 1,
+        File = 2,
+        Voice = 3,
+        Video = 4,
+        Sticker = 5
     }
 }

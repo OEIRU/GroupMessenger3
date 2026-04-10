@@ -8,10 +8,13 @@ namespace GroupMessenger02.MVVM.Models
     {
         private string? _id;
         private string _content;
+        private string? _encryptedContent;
         private User _sender;
         private DateTime? _timestamp;
         private string _chatid;
         private bool _isOwnMessage;
+        private MessageType _messageType;
+        private bool _isEncrypted;
 
         [JsonPropertyName("id")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -35,6 +38,9 @@ namespace GroupMessenger02.MVVM.Models
             }
         }
 
+        /// <summary>
+        /// Содержимое сообщения (в открытом виде для отображения)
+        /// </summary>
         [JsonPropertyName("content")]
         public string Content
         {
@@ -42,6 +48,21 @@ namespace GroupMessenger02.MVVM.Models
             set
             {
                 _content = value;
+                OnPropertyChanged();
+            }
+        }
+
+        /// <summary>
+        /// Зашифрованное содержимое (передаётся по сети)
+        /// </summary>
+        [JsonPropertyName("encryptedContent")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? EncryptedContent
+        {
+            get => _encryptedContent;
+            set
+            {
+                _encryptedContent = value;
                 OnPropertyChanged();
             }
         }
@@ -81,6 +102,34 @@ namespace GroupMessenger02.MVVM.Models
         }
 
         /// <summary>
+        /// Тип сообщения (текст, изображение, файл и т.д.)
+        /// </summary>
+        [JsonPropertyName("messageType")]
+        public MessageType MessageType
+        {
+            get => _messageType;
+            set
+            {
+                _messageType = value;
+                OnPropertyChanged();
+            }
+        }
+
+        /// <summary>
+        /// Флаг: зашифровано ли сообщение
+        /// </summary>
+        [JsonPropertyName("isEncrypted")]
+        public bool IsEncrypted
+        {
+            get => _isEncrypted;
+            set
+            {
+                _isEncrypted = value;
+                OnPropertyChanged();
+            }
+        }
+
+        /// <summary>
         /// Флаг, активируемый только на стороне клиента: 
         /// true, если это сообщение было отправлено текущим подключенным пользователем.
         /// Не сериализуется — устанавливается MessengerViewModel после получения сообщения
@@ -101,6 +150,8 @@ namespace GroupMessenger02.MVVM.Models
         {
             Content = "";
             Sender = new User();
+            MessageType = MessageType.Text;
+            IsEncrypted = false;
         }
 
         // Constructor for received messages
@@ -111,6 +162,8 @@ namespace GroupMessenger02.MVVM.Models
             Sender = sender;
             Timestamp = timestamp;
             ChatId = chatid;
+            MessageType = MessageType.Text;
+            IsEncrypted = false;
         }
 
         // Convert to string for PacketBuilder (for sending to server)
@@ -128,5 +181,18 @@ namespace GroupMessenger02.MVVM.Models
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
+    }
+
+    /// <summary>
+    /// Типы сообщений в мессенджере
+    /// </summary>
+    public enum MessageType
+    {
+        Text = 0,
+        Image = 1,
+        File = 2,
+        Voice = 3,
+        Video = 4,
+        Sticker = 5
     }
 }

@@ -4,7 +4,9 @@ using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using GroupMessenger02.MVVM.Models;
 using GroupMessenger02.MVVM.View;
+using GroupMessenger02.MVVM.View.Auth;
 using GroupMessenger02.Net;
+using GroupMessenger02.Security;
 
 namespace GroupMessenger02.MVVM.ViewModels
 {
@@ -18,15 +20,21 @@ namespace GroupMessenger02.MVVM.ViewModels
         private ObservableCollection<Chat> _chats;
         private ObservableCollection<Message> _messages;
         private bool _isConnecting;
+        private bool _isAuthenticating;
         private string _connectionError = "";
+        private string _authError = "";
         private string _serverHost = "127.0.0.1";
         private string _serverPort = "7262";
+        private string _userPassword = "";
+        private byte[]? _encryptionKey;
 
         public ICommand ConnectCommand { get; }
         public ICommand SendMessageCommand { get; }
+        public ICommand LoginCommand { get; }
+        public ICommand RegisterCommand { get; }
 
         /// <summary>
-        /// Вызывается в фоновом потоке всякий раз, когда приходит новое сообщение
+        /// Вызывается в фоновном потоке всякий раз, когда приходит новое сообщение
         /// или загружается чат.
         /// Представление подписывается и вызывает CollectionView.ScrollTo 
         /// в основном потоке.        
@@ -66,6 +74,14 @@ namespace GroupMessenger02.MVVM.ViewModels
             SendMessageCommand = new Command(
                 execute: async () => await SendMessageAsync(),
                 canExecute: () => !string.IsNullOrEmpty(NewMessage.Content));
+
+            LoginCommand = new Command(
+                execute: async () => await LoginAsync(),
+                canExecute: () => !string.IsNullOrEmpty(CurrentUser.Username) && !IsAuthenticating);
+
+            RegisterCommand = new Command(
+                execute: async () => await RegisterAsync(),
+                canExecute: () => !string.IsNullOrEmpty(CurrentUser.Username) && !IsAuthenticating);
 
             _server.ConnectedEvent += UserConnected;
             _server.MsgReceivedEvent += MessageReceived;
@@ -166,6 +182,61 @@ namespace GroupMessenger02.MVVM.ViewModels
         /// <summary>Derived: true when ConnectionError is non-empty.</summary>
         public bool HasConnectionError => !string.IsNullOrEmpty(ConnectionError);
 
+        /// <summary>
+        /// Пароль пользователя (не передаётся по сети в открытом виде)
+        /// </summary>
+        public string UserPassword
+        {
+            get => _userPassword;
+            set
+            {
+                _userPassword = value;
+                OnPropertyChanged();
+                ((Command)LoginCommand).ChangeCanExecute();
+                ((Command)RegisterCommand).ChangeCanExecute();
+            }
+        }
+
+        /// <summary>
+        /// Ошибка аутентификации
+        /// </summary>
+        public string AuthError
+        {
+            get => _authError;
+            set
+            {
+                _authError = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasAuthError));
+            }
+        }
+
+        /// <summary>
+        /// Есть ли ошибка аутентификации
+        /// </summary>
+        public bool HasAuthError => !string.IsNullOrEmpty(AuthError);
+
+        /// <summary>
+        /// Идёт ли процесс аутентификации
+        /// </summary>
+        public bool IsAuthenticating
+        {
+            get => _isAuthenticating;
+            set
+            {
+                _isAuthenticating = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsNotAuthenticating));
+                ((Command)LoginCommand).ChangeCanExecute();
+                ((Command)RegisterCommand).ChangeCanExecute();
+            }
+        }
+
+        /// <summary>
+        /// Обратное от IsAuthenticating
+        /// </summary>
+        public bool IsNotAuthenticating => !IsAuthenticating;
+
         public string ServerHost
         {
             get => _serverHost;
@@ -179,6 +250,85 @@ namespace GroupMessenger02.MVVM.ViewModels
         }
 
         // ── Commands ─────────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Аутентификация пользователя (вход)
+        /// </summary>
+        private async Task LoginAsync()
+        {
+            if (string.IsNullOrEmpty(UserPassword))
+            {
+                AuthError = "Введите пароль";
+                return;
+            }
+
+            try
+            {
+                IsAuthenticating = true;
+                AuthError = "";
+
+                // Генерируем UID и хеш пароля
+                CurrentUser.Uid = CryptoHelper.GenerateUid();
+                CurrentUser.PasswordHash = CryptoHelper.HashPassword(UserPassword);
+
+                // Генерируем ключ шифрования из пароля
+                _encryptionKey = CryptoHelper.DeriveKeyFromPassword(UserPassword, CurrentUser.Uid);
+
+                // Очищаем пароль после использования
+                UserPassword = "";
+
+                // Подключаемся к серверу
+                await ConnectAsync();
+            }
+            catch (Exception ex)
+            {
+                AuthError = $"Ошибка входа: {ex.Message}";
+                IsAuthenticating = false;
+            }
+        }
+
+        /// <summary>
+        /// Регистрация нового пользователя
+        /// </summary>
+        private async Task RegisterAsync()
+        {
+            if (string.IsNullOrEmpty(UserPassword))
+            {
+                AuthError = "Введите пароль";
+                return;
+            }
+
+            if (UserPassword.Length < 6)
+            {
+                AuthError = "Пароль должен содержать минимум 6 символов";
+                return;
+            }
+
+            try
+            {
+                IsAuthenticating = true;
+                AuthError = "";
+
+                // Генерируем UID и хеш пароля
+                CurrentUser.Uid = CryptoHelper.GenerateUid();
+                CurrentUser.PasswordHash = CryptoHelper.HashPassword(UserPassword);
+
+                // Генерируем ключ шифрования из пароля
+                _encryptionKey = CryptoHelper.DeriveKeyFromPassword(UserPassword, CurrentUser.Uid);
+
+                // Очищаем пароль после использования
+                UserPassword = "";
+
+                // TODO: Отправить запрос на регистрацию на сервер
+                // Пока просто подключаемся
+                await ConnectAsync();
+            }
+            catch (Exception ex)
+            {
+                AuthError = $"Ошибка регистрации: {ex.Message}";
+                IsAuthenticating = false;
+            }
+        }
 
         private async Task ConnectAsync()
         {
@@ -200,6 +350,7 @@ namespace GroupMessenger02.MVVM.ViewModels
             {
                 ConnectionError = $"Cannot connect: {ex.Message}";
                 IsConnecting = false;
+                IsAuthenticating = false;
             }
         }
 
@@ -207,10 +358,29 @@ namespace GroupMessenger02.MVVM.ViewModels
         {
             try
             {
+                // Шифруем сообщение перед отправкой если ключ доступен
+                if (_encryptionKey != null && !string.IsNullOrEmpty(NewMessage.Content))
+                {
+                    try
+                    {
+                        var encryptedContent = CryptoHelper.EncryptMessage(NewMessage.Content, _encryptionKey);
+                        NewMessage.EncryptedContent = encryptedContent;
+                        NewMessage.IsEncrypted = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Encryption error: {ex.Message}");
+                        // Если шифрование не удалось, отправляем как есть
+                        NewMessage.IsEncrypted = false;
+                    }
+                }
+
                 NewMessage.ChatId = CurrentChat.Id;
                 NewMessage.Sender = CurrentUser;
+                NewMessage.Timestamp = DateTime.UtcNow;
                 _server.SendMessageToServer(NewMessage);
                 NewMessage.Content = "";
+                NewMessage.EncryptedContent = null;
             }
             catch (Exception ex)
             {

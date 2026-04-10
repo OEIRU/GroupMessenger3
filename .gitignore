@@ -1,51 +1,54 @@
-## .gitignore for .NET / MAUI + Console Server
+```
+# Build artifacts
+*.obj
+*.exe
+*.dll
+*.pdb
+*.userprefs
+*.cache
+*.manifest
+*.lockb
+bin/
+obj/
+out/
 
-# Build results
-[Dd]ebug/
-[Dd]ebugPublic/
-[Rr]elease/
-[Rr]eleases/
-x64/
-x86/
-[Ww][Ii][Nn]32/
-[Aa][Rr][Mm]/
-[Aa][Rr][Mm]64/
-bld/
-[Bb]in/
-[Oo]bj/
-[Ll]og/
-[Ll]ogs/
+# Dependencies
+packages/
+node_modules/
+.nuget/
+.nyc_output/
+coverage/
 
-# .NET Core
-project.lock.json
-project.fragment.lock.json
-artifacts/
+# Logs
+*.log
 
-# NuGet
-*.nupkg
-*.snupkg
+# Environment
+.env
+.env.local
+*.env.*
 
-# MSBuild logs
-*.binlog
-
-# Test results
-[Tt]est[Rr]esult*/
-[Bb]uild[Ll]og.*
-nunit-*.xml
-*.VisualState.xml
-TestResult.xml
-
-# IDE
+# Editors
 .vs/
 .vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated
+.DS_Store
+Thumbs.db
+desktop.ini
 
 # User-specific files
 *.user
+*.userosscache
 *.suo
 *.userprefs
 
-# OS
-Thumbs.db
-.DS_Store
+# Testing
+testresults/
+TestResults/
 
-docs/
+# Local configuration
+appsettings.Local.json
+```
